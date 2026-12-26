@@ -1,13 +1,13 @@
-import React from 'react';
+import { LuArrowUp } from "react-icons/lu";
+import { profile } from "../assets/profile";
+import SocialLinks from "./SocialLinks";
 
-const Footer = () => {
+export default function Footer() {
   return (
-    <div className="py-8 bg-dark-300 px-6 text-center">
-       <div className="container mx-auto px-6 text-center">
-        <p className="text-gray-400">&copy; {new Date().getFullYear()} Ankit Kumar Yadav. All rights reserved.</p>
-       </div>
-    </div>
+    <footer className="site-footer">
+      <p>© {new Date().getFullYear()} {profile.name}</p>
+      <div className="social-row"><SocialLinks /></div>
+      <a href="#home" className="back-top">Back to top <LuArrowUp /></a>
+    </footer>
   );
-};
-
-export default Footer;
+}

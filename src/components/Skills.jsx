@@ -1,104 +1,76 @@
-import React from "react";
-import { motion } from "framer-motion";
-import { skills } from "../assets/assets";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { categories, techStack } from "../assets/techStack";
+import Reveal from "./Reveal";
 
-const Skills = () => {
+export default function Skills() {
+  const [category, setCategory] = useState("All");
+  const [active, setActive] = useState(techStack[4]);
+  const visibleKeys = techStack.filter((skill) => category === "All" || skill.category === category);
+  const ActiveIcon = active.icon;
+
+  function filterSkills(nextCategory) {
+    setCategory(nextCategory);
+    if (nextCategory !== "All" && active.category !== nextCategory) {
+      setActive(techStack.find((skill) => skill.category === nextCategory));
+    }
+  }
+
+  function selectByShortcut(event) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+    const match = visibleKeys.find((skill) => skill.shortcut === event.key.toUpperCase());
+    if (match) {
+      event.preventDefault();
+      setActive(match);
+    }
+  }
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 50 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1, ease: "easeOut" }}
-      viewport={{ once: false, amount: 0.2 }}
-      id="skills"
-      className="py-12 sm:py-16 md:py-20 bg-dark-100 overflow-hidden"
-    >
-      <div className="container mx-auto px-4 sm:px-6">
-        <h2 className="text-2xl sm:text-3xl font-bold text-center mb-4">
-          My <span className="text-purple">Skills</span>
-        </h2>
-
-        <p className="text-center text-gray-400 text-sm sm:text-base max-w-2xl mx-auto mb-10 sm:mb-16 px-2">
-          Technologies I work with to bring ideas to life
-        </p>
-
-        <div
-          className="
-            grid
-            grid-cols-1
-            sm:grid-cols-2
-            lg:grid-cols-4
-            gap-4
-            sm:gap-6
-            lg:gap-8
-            max-w-5xl
-            mx-auto
-            w-full
-          "
-        >
-          {skills.map((skill, index) => (
-            <div
-              key={index}
-              className="
-                bg-dark-300
-                p-4
-                sm:p-5
-                md:p-6
-                rounded-2xl
-                transition-transform
-                duration-300
-                hover:-translate-y-2
-                cursor-pointer
-                w-full
-                min-w-0
-                overflow-hidden
-              "
-            >
-              <div className="flex items-center gap-3 sm:gap-4 mb-4 min-w-0">
-                <skill.icon
-                  className="
-                    w-8 h-8
-                    sm:w-10 sm:h-10
-                    md:w-12 md:h-12
-                    text-purple
-                    shrink-0
-                  "
-                />
-
-                <h3 className="text-base sm:text-lg md:text-xl font-semibold break-words min-w-0">
-                  {skill.title}
-                </h3>
-              </div>
-
-              <p className="text-gray-400 text-sm sm:text-base mb-4 break-words">
-                {skill.description}
-              </p>
-
-              <div className="flex flex-wrap gap-2 w-full">
-                {skill.tags.map((tech) => (
-                  <span
-                    key={tech}
-                    className="
-                      bg-dark-400
-                      px-2.5
-                      sm:px-3
-                      py-1
-                      rounded-full
-                      text-xs
-                      sm:text-sm
-                      max-w-full
-                      break-words
-                    "
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </div>
+    <section id="skills" className="section skills-section" aria-labelledby="skills-title">
+      <Reveal>
+        <h2 className="section-title" id="skills-title">Tech Stack</h2>
+        <p className="section-intro">Pick a key to explore the tools I use.</p>
+        <div className="skill-filters" role="group" aria-label="Filter technologies">
+          {categories.map((item) => (
+            <button type="button" key={item} aria-pressed={item === category} onClick={() => filterSkills(item)}>
+              {item === "All" ? `All (${techStack.length})` : item}
+            </button>
           ))}
         </div>
-      </div>
-    </motion.div>
-  );
-};
 
-export default Skills;
+        <div className="skill-inspector" style={{ "--skill-color": active.color }} aria-live="polite">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.div key={active.name} className="skill-detail"
+              initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.15 }}>
+              <span className="skill-symbol"><ActiveIcon aria-hidden="true" /></span>
+              <div>
+                <h3>{active.name} <kbd>{active.shortcut}</kbd></h3>
+                <p>{active.description}</p>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        <div className="skill-deck" role="group" aria-label="Technology keyboard" onKeyDown={selectByShortcut}>
+          <div className="deck-label">
+            <span><i /> Ankit’s tech deck</span><span id="keyboard-hint">Hover, tap, or type a key when focused</span>
+          </div>
+          <div className="skill-keys" aria-describedby="keyboard-hint">
+            {visibleKeys.map((skill) => (
+              <button type="button" key={skill.name} className="skill-key" style={{ "--skill-color": skill.color }}
+                aria-pressed={skill === active} aria-keyshortcuts={skill.shortcut}
+                onPointerEnter={(event) => event.pointerType === "mouse" && setActive(skill)}
+                onClick={() => setActive(skill)}
+              >
+                <kbd aria-hidden="true">{skill.shortcut}</kbd>
+                <skill.icon aria-hidden="true" />
+                <span>{skill.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </Reveal>
+    </section>
+  );
+}

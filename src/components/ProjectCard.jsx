@@ -1,33 +1,31 @@
-import React from 'react';
+import { motion, useReducedMotion } from "framer-motion";
+import { LuArrowUpRight } from "react-icons/lu";
 
+export default function ProjectCard({ project, onOpen }) {
+  const { title, category, image } = project;
+  const reducedMotion = useReducedMotion();
 
-const ProjectCard = ({ title, description, image, tech, icons,demo,code }) => {
-    return (
-        <div className="bg-dark-300 rounded-2xl  overflow-hidden  hover:-translate-y-2 transition duration-300 cursor-pointer">
-            <img src={image} alt={title} className="w-full h-60 object-cover" />
-            <div className="p-6">
-                <h3 className="text-xl font-semibold mb-2">{title}</h3>
-                <p className="text-gray-400 mb-4">{description}</p>
-                <div className="flex flex-wrap gap-2 mb-4">
-                    {tech.map((item, index) => (
+  function reset(event) {
+    event.currentTarget.style.removeProperty("--tilt-x");
+    event.currentTarget.style.removeProperty("--tilt-y");
+  }
 
-                        <span key={index} className="px-3 py-1 bg-dark-200 text-gray-400 rounded-full text-sm inline-flex items-center gap-1">
-                            {icons?.[index] && React.createElement(icons[index], {
-                                className: "text-purple"
-                            })}
-                            {item}
-                        </span>
-                    ))}
-                </div>
-                <div className="flex gap-2">
-                    <a href={demo} target="_blank" rel="noopener noreferrer" className="flex-1 text-center px-4 py-2 bg-purple rounded-lg font-medium hover:bg-purple-700 transition duration-300">View Demo</a>
-                    <a href={code} target="_blank" rel="noopener noreferrer" className="flex-1 text-center px-4 py-2 border border-purple rounded-lg hover:bg-purple/20 transition duration-300">View Code</a>
-                </div>
+  function tilt(event) {
+    if (reducedMotion || event.pointerType !== "mouse") return;
+    const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--tilt-x", `${(0.5 - (event.clientY - top) / height) * 6}deg`);
+    event.currentTarget.style.setProperty("--tilt-y", `${((event.clientX - left) / width - 0.5) * 6}deg`);
+  }
 
-            </div>
-
-        </div>
-    );
-};
-
-export default ProjectCard;
+  return (
+    <motion.button type="button" className="project-card" aria-haspopup="dialog"
+      onClick={() => onOpen(project)} onPointerMove={tilt} onPointerLeave={reset}
+      whileTap={reducedMotion ? undefined : { scale: 0.98 }}>
+      {image ? <img src={image} alt="" loading="lazy" decoding="async" /> : (
+        <span className="project-art" aria-hidden="true"><span>{title}</span></span>
+      )}
+      <span className="project-card-info"><strong>{title}</strong><span>{category}</span></span>
+      <span className="project-arrow" aria-hidden="true"><LuArrowUpRight /></span>
+    </motion.button>
+  );
+}
